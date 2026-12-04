@@ -1,0 +1,1 @@
+import{wn as t}from"./boot-D7Ny52Ye.js";function n(n,o){const r=function(n=t()){return n?30:3}();return n?.pick?.(o,r,r)}export{n as t};

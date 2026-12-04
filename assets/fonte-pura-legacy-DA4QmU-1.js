@@ -1,0 +1,1 @@
+System.register([],function(e,t){return{setters:[],execute:function(){Object.freeze({34925:"LZMA",34712:"JPEG 2000",34933:"PNG",34934:"JPEG XR"})}}});

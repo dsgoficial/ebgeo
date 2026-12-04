@@ -1,0 +1,1 @@
+import{Hw as a,Ww as e,pw as o}from"./boot-B14d2Cz5.js";var A=Object.freeze({CRIAR:a.CREATE_CARTA,EDITAR:a.UPDATE_CARTA,EXCLUIR:a.DELETE_CARTA});function r(a){const A=e(a);return{permitido:!0===A.allowed,recusa:A.allowed?null:o(A)}}export{r as n,A as t};

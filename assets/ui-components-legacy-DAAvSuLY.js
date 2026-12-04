@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-BHqsRZPU.js"],function(e,t){var n,r,E;return e("n",function(e){const t=r(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:E(t)}}),{setters:[function(e){n=e.Hw,r=e.Ww,E=e.pw}],execute:function(){e("t",Object.freeze({CRIAR:n.CREATE_PAINEL,EDITAR:n.UPDATE_PAINEL,EXCLUIR:n.DELETE_PAINEL}))}}});

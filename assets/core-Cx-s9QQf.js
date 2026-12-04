@@ -1,0 +1,1 @@
+import{Fn as t,In as a,nf as n}from"./boot-CgJ9PLz4.js";import{Td as r}from"./boot-B14d2Cz5.js";async function s(){try{const s=r.atlasId;if(!s){const n=t();return n&&a(n)?.name||""}const o=await n.listAtlas();return(Array.isArray(o)?o.find(t=>t?.id===s)?.name:null)||""}catch{return""}}export{s as t};

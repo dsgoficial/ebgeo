@@ -1,0 +1,1 @@
+var e="extracao";function t(t){return!0===t?.[e]}function a(e){return Object.values(e??{}).filter(e=>t(e)&&!1!==e.enabled&&"string"==typeof e.name&&""!==e.name.trim()).map(e=>e.name.trim())}export{t as n,a as r,e as t};

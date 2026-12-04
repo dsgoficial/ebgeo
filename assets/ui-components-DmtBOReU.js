@@ -1,0 +1,1 @@
+import{Hw as E,Ww as a,pw as e}from"./boot-B14d2Cz5.js";var o=Object.freeze({CRIAR:E.CREATE_PAINEL,EDITAR:E.UPDATE_PAINEL,EXCLUIR:E.DELETE_PAINEL});function r(E){const o=a(E);return{permitido:!0===o.allowed,recusa:o.allowed?null:e(o)}}export{r as n,o as t};

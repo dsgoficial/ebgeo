@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-BHqsRZPU.js"],function(e,t){var n,r,o;return e("n",function(e){const t=r(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:o(t)}}),{setters:[function(e){n=e.Hw,r=e.Ww,o=e.pw}],execute:function(){e("t",Object.freeze({CRIAR:n.CREATE_CARTA,EDITAR:n.UPDATE_CARTA,EXCLUIR:n.DELETE_CARTA}))}}});
