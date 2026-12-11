@@ -1,0 +1,1 @@
+Object.freeze([30,46]);var e=4096;Object.freeze({credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error"});export{e as TETO_DA_JANELA};

@@ -1,0 +1,1 @@
+var t=/^\d+$/;function n(n){if("string"!=typeof n)return"";const r=n.trim();return r.length<=20&&t.test(r)?r:""}function r(t){return"string"==typeof t?t.replace(/\D+/g,"").slice(0,20):""}export{r as n,n as t};

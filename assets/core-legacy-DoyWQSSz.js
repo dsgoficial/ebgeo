@@ -1,0 +1,1 @@
+System.register([],function(t,e){var n;return t({n:function(t){return"string"==typeof t?t.replace(/\D+/g,"").slice(0,20):""},t:function(t){if("string"!=typeof t)return"";const e=t.trim();return e.length<=20&&n.test(e)?e:""}}),{setters:[],execute:function(){n=/^\d+$/}}});

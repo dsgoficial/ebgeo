@@ -1,0 +1,1 @@
+var n=Object.freeze(["H","D"]);function t(t,e){const r=function(n){if("number"!=typeof n||!Number.isFinite(n))return null;const t=Math.round(60*Math.abs(n)),e=n<0&&t>0?"-":"",r=Math.floor(t/60),o=t%60;return 0===r?`${e}PT${o}M`:0===o?`${e}PT${r}H`:`${e}PT${r}H${o}M`}(e);return n.includes(t)&&null!==r?{marco:t,deslocamento:r}:null}export{t};

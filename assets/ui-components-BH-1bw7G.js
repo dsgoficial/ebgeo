@@ -1,0 +1,1 @@
+import{OE as a,aD as e,sD as o}from"./boot-BsVEza0c.js";var A=Object.freeze({CRIAR:e.CREATE_CARTA,EDITAR:e.UPDATE_CARTA,EXCLUIR:e.DELETE_CARTA});function r(e){const A=o(e);return{permitido:!0===A.allowed,recusa:A.allowed?null:a(A)}}export{r as n,A as t};

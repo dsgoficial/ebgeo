@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-3zFTNPTp.js"],function(e,t){var n,E,r;return e("n",function(e){const t=r(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:n(t)}}),{setters:[function(e){n=e.OE,E=e.aD,r=e.sD}],execute:function(){e("t",Object.freeze({CRIAR:E.CREATE_PAINEL,EDITAR:E.UPDATE_PAINEL,EXCLUIR:E.DELETE_PAINEL}))}}});

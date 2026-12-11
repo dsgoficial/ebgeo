@@ -1,0 +1,1 @@
+import{OE as E,aD as a,sD as e}from"./boot-BsVEza0c.js";var o=Object.freeze({CRIAR:a.CREATE_PAINEL,EDITAR:a.UPDATE_PAINEL,EXCLUIR:a.DELETE_PAINEL});function r(a){const o=e(a);return{permitido:!0===o.allowed,recusa:o.allowed?null:E(o)}}export{r as n,o as t};

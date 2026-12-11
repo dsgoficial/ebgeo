@@ -1,0 +1,1 @@
+var e=Object.freeze({mcc:"fac2fter:mcc",localizadores:"fac2fter:localizadores"});function r(e,r,t,a=()=>({})){return(Array.isArray(e)?e:[]).filter(e=>"string"==typeof e?.type&&e.feature?.geometry).map(({type:e,feature:o})=>({type:e,feature:{type:"Feature",geometry:o.geometry,properties:{...a(e)??{},...o.properties??{},id:t(),layerId:r}}}))}export{r as n,e as t};

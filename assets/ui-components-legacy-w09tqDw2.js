@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-3zFTNPTp.js"],function(e,t){var n,r,o;return e("n",function(e){const t=o(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:n(t)}}),{setters:[function(e){n=e.OE,r=e.aD,o=e.sD}],execute:function(){e("t",Object.freeze({CRIAR:r.CREATE_CARTA,EDITAR:r.UPDATE_CARTA,EXCLUIR:r.DELETE_CARTA}))}}});
