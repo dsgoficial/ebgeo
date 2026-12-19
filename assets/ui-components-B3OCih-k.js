@@ -1,0 +1,1 @@
+import{_A as a,aj as E,rj as e}from"./boot-DKpUR1a2.js";var o=Object.freeze({CRIAR:e.CREATE_PAINEL,EDITAR:e.UPDATE_PAINEL,EXCLUIR:e.DELETE_PAINEL});function r(e){const o=E(e);return{permitido:!0===o.allowed,recusa:o.allowed?null:a(o)}}export{r as n,o as t};

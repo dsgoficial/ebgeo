@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-Bxn1QXVz.js"],function(e,t){var n,r,A;return e("n",function(e){const t=r(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:n(t)}}),{setters:[function(e){n=e._A,r=e.aj,A=e.rj}],execute:function(){e("t",Object.freeze({CRIAR:A.CREATE_CARTA,EDITAR:A.UPDATE_CARTA,EXCLUIR:A.DELETE_CARTA}))}}});

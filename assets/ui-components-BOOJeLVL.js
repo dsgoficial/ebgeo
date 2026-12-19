@@ -1,0 +1,1 @@
+import{_A as a,aj as A,rj as e}from"./boot-DKpUR1a2.js";var o=Object.freeze({CRIAR:e.CREATE_CARTA,EDITAR:e.UPDATE_CARTA,EXCLUIR:e.DELETE_CARTA});function r(e){const o=A(e);return{permitido:!0===o.allowed,recusa:o.allowed?null:a(o)}}export{r as n,o as t};

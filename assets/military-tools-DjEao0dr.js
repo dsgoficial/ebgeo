@@ -1,0 +1,1 @@
+import{hD as s,mD as r,pD as t,qT as p}from"./boot-DKpUR1a2.js";async function e(e,o,a,i=()=>!0){if(!(i()&&e&&o?.properties?.id&&a))return;if(!r(o.properties,a))return;t(o.properties,a);const{setProps:n,unsetProps:u}=s(a);e.patch(o.properties.id,{setProps:n,unsetProps:u}),await e.flush(),i()&&await p(o,a,null,i)}export{e as t};

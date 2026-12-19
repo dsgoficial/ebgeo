@@ -1,0 +1,1 @@
+import{Rn as t,jf as a,zn as r}from"./boot-BzjsUddc.js";import{Cm as n}from"./boot-DKpUR1a2.js";async function s(){try{const s=n.atlasId;if(!s){const a=t();return a&&r(a)?.name||""}const o=await a.listAtlas();return(Array.isArray(o)?o.find(t=>t?.id===s)?.name:null)||""}catch{return""}}export{s as t};

@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-Bxn1QXVz.js"],function(e,t){var n,r,E;return e("n",function(e){const t=r(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:n(t)}}),{setters:[function(e){n=e._A,r=e.aj,E=e.rj}],execute:function(){e("t",Object.freeze({CRIAR:E.CREATE_PAINEL,EDITAR:E.UPDATE_PAINEL,EXCLUIR:E.DELETE_PAINEL}))}}});

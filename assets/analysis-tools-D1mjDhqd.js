@@ -1,0 +1,1 @@
+import{Bo as e,mc as r,nc as t,uc as a}from"./boot-BzjsUddc.js";import{CA as s}from"./boot-DKpUR1a2.js";var n=class extends s{generate(e){const t=a(e);return t?r(t):null}createHandles(){return[]}updateFromHandle(){return null}generateProcessedFeatures(r){return e(t,r)}validate(e){return null!==a(e)}};export{n as t};
