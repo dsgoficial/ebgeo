@@ -1,0 +1,1 @@
+System.register(["./pako.esm-legacy-DA3PWWiX.js","./basedecoder-legacy-Dgm5ItTt.js"],function(e,t){var n,r;return{setters:[function(e){n=e.t},function(e){r=e.t}],execute:function(){e("default",class extends r{decodeBlock(e){return n(new Uint8Array(e)).buffer}})}}});

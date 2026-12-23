@@ -1,0 +1,1 @@
+System.register(["./rolldown-runtime-legacy-O5jdMwC2.js"],function(t,e){var n;return{setters:[function(t){n=t.t}],execute:function(){t("t",n((t,e)=>{e.exports={}}))}}});

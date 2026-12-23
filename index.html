@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Tema antes da primeira pintura (js/ui/tema.js tem a mesma chave e o mesmo atributo). -->
+    <script>try{if(localStorage.getItem('ebgeo_tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EBGeo</title>
+    <link rel="icon" type="image/x-icon" href="/ebgeo/images/favicon.ico">
+
+    <!-- SEM CSS DE VENDOR AQUI, desde 2026-09-14: esta página não liga mais nenhuma folha de
+         public/vendors/. A do MapLibre 6.x vem do pacote npm (src/js/map/maplibre.js) e a dos
+         widgets do Cesium também (src/js/vendor/cesium.js), de modo que ela viaja com o chunk
+         lazy do visualizador 3D e quem nunca o abre não a baixa. O `media="print"` que morava
+         aqui era a gambiarra para adiar aquela folha sem adiar o pedido; o import a adia de
+         verdade. -->
+
+    <!-- CSS principal (processado pelo Vite) -->
+
+    <style>body,html{flex-direction:column;width:100%;height:100%;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;display:flex;overflow:hidden}#map-sig{cursor:default;background:radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,.9) 0%,transparent 100%),radial-gradient(1px 1px at 25% 35%,rgba(255,255,255,.7) 0%,transparent 100%),radial-gradient(1px 1px at 40% 15%,rgba(255,255,255,.8) 0%,transparent 100%),radial-gradient(1px 1px at 55% 45%,rgba(255,255,255,.6) 0%,transparent 100%),radial-gradient(1px 1px at 70% 25%,rgba(255,255,255,.9) 0%,transparent 100%),radial-gradient(1px 1px at 85% 40%,rgba(255,255,255,.7) 0%,transparent 100%),radial-gradient(1px 1px at 15% 60%,rgba(255,255,255,.8) 0%,transparent 100%),radial-gradient(1px 1px at 30% 75%,rgba(255,255,255,.6) 0%,transparent 100%),radial-gradient(1px 1px at 45% 55%,rgba(255,255,255,.9) 0%,transparent 100%),radial-gradient(1px 1px at 60% 70%,rgba(255,255,255,.7) 0%,transparent 100%),radial-gradient(1px 1px at 75% 85%,rgba(255,255,255,.8) 0%,transparent 100%),radial-gradient(1px 1px at 90% 65%,rgba(255,255,255,.6) 0%,transparent 100%),radial-gradient(1px 1px at 5% 90%,rgba(255,255,255,.7) 0%,transparent 100%),radial-gradient(1px 1px at 20% 5%,rgba(255,255,255,.9) 0%,transparent 100%),radial-gradient(1px 1px at 35% 95%,rgba(255,255,255,.6) 0%,transparent 100%),radial-gradient(1px 1px at 50% 10%,rgba(255,255,255,.8) 0%,transparent 100%),radial-gradient(1px 1px at 65% 80%,rgba(255,255,255,.7) 0%,transparent 100%),radial-gradient(1px 1px at 80% 5%,rgba(255,255,255,.9) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 12% 42%,#c8dcff 0%,transparent 100%),radial-gradient(1.5px 1.5px at 48% 28%,#fff0c8 0%,transparent 100%),radial-gradient(1.5px 1.5px at 72% 58%,#c8dcff 0%,transparent 100%),radial-gradient(1.5px 1.5px at 88% 12%,#ffc8b4 0%,transparent 100%),radial-gradient(2px 2px at 33% 67%,#fff 0%,transparent 100%),radial-gradient(2px 2px at 67% 33%,#c8dcff 0%,transparent 100%),radial-gradient(at 30% 70%,rgba(40,20,80,.3) 0%,transparent 50%),radial-gradient(at 70% 30%,rgba(20,40,80,.2) 0%,transparent 50%),radial-gradient(#0d0d1a 0%,#050510 60%,#000005 100%);width:100%;height:100%;position:relative;bottom:0}.loading-background{z-index:9999;background-color:#15803d;justify-content:center;align-items:center;width:100vw;height:100vh;display:flex;position:fixed;top:0;left:0}html[data-tema=escuro] .loading-background{background-color:#223228}.loading-content{flex-direction:column;justify-content:center;align-items:center;display:flex}#map-3d-container{display:none}.progress-bar{background:rgba(255,255,255,.3);border-radius:2px;width:200px;height:4px;margin-top:20px}.progress-fill{background:#b4e380;border-radius:2px;width:0%;height:100%;animation:2s ease-out forwards progressLoad}@keyframes progressLoad{0%{width:0%}to{width:100%}}.loading-hidden{opacity:0;transition:opacity .3s}.loading-hidden.loaded{opacity:1}</style>
+
+    <!-- META TAGS PARA PERFORMANCE -->
+    <meta name="theme-color" content="#15803d">
+    <meta name="color-scheme" content="light">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- RESOURCE HINTS -->
+    <link rel="preload" href="/ebgeo/images/logo_ebgeo.webp" as="image" fetchpriority="high">
+    <!-- O PREFETCH DO CESIUM SAIU EM 2026-09-14, E O QUE SE PERDEU FICA DITO: ele aquecia os 5,7 MB
+         de /vendors/cesium/Cesium.js em tempo ocioso, de modo que a primeira abertura do
+         visualizador 3D achava a biblioteca em cache. Desde a migracao para o npm (cesium 1.145.0,
+         versao exata, pelo ponto unico src/js/vendor/cesium.js) o motor viaja dentro do chunk lazy
+         `cesium-integration`, cujo nome de arquivo carrega hash de conteudo e portanto nao existe
+         para quem escreve este HTML. Um prefetch de chunk exigiria adivinhar o arquivo pelo ROTULO
+         do grupo, e o comentario do vite.config.js registra que rotulo de chunk nunca prediz
+         conteudo; alem disso um href para /assets/ somaria 4 MB ao que esta pagina baixa. O preco e a
+         primeira abertura do 3D baixar o motor na hora; toda abertura seguinte vem do cache, agora
+         com hash de conteudo, que o arquivo anterior nao tinha.
+         Sem prefetch de Three.js pela mesma razao, desde 2026-09-14 (three 0.164.0, versao exata,
+         pelo ponto unico src/js/vendor/three.js, dentro do chunk lazy do visualizador 360). -->
+
+  <script type="module" crossorigin src="/ebgeo/assets/main-C2xNVMxK.js"></script>
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/modulepreload-polyfill-axk1WA_r.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/rolldown-runtime-BnWHs9CS.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/analysis-tools-_bKofQo-.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/analysis-tools-CPpqSMDe.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-BfaAYLHi.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-EvyBw3Mm.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-DKb8vAvC.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-Dizen4hU.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-Q2uAQTsD.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-CfMV6Y_E.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-CjRWCHCQ.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-rvoAFlS8.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-CM6GtVQi.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-Cdv_tSt4.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/core-DWsk6680.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-B9NkguCb.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-Ibkc4Un_.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/analysis-tools-D6x6GUi7.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-DyvTvrdC.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-BGPkNC7C.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-Df0UFoK2.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/import-export-DSD2Z7Re.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/ui-components-iQStmRwI.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/analysis-tools-BoI3PFAp.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/draw-tools-DuMIkOR6.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/main-C2xNVMxK.js">
+  <link rel="modulepreload" crossorigin href="/ebgeo/assets/boot-DdRRdH5-.js">
+  <link rel="stylesheet" crossorigin href="/ebgeo/assets/analysis-tools~main~calibracao~editor-de-pose~cog-protocol~maplibre-CpJimiPu.css">
+  <link rel="stylesheet" crossorigin href="/ebgeo/assets/ui-components~main~admin-ey_Q7vwe.css">
+  <link rel="stylesheet" crossorigin href="/ebgeo/assets/ui-components~main-qtLIoFLg.css">
+  <link rel="stylesheet" crossorigin href="/ebgeo/assets/first-person-3d~main-C9fNRKe6.css">
+  <link rel="stylesheet" crossorigin href="/ebgeo/assets/core~main-CHAQpwAV.css">
+  <link rel="stylesheet" crossorigin href="/ebgeo/assets/core~main~caneta~briefing-pdf-export~slide-capture-DcUPaIUH.css">
+  <link rel="stylesheet" crossorigin href="/ebgeo/assets/main-CxNeSbEO.css">
+  <script type="module">import'data:text/javascript,if(!import.meta.resolve)throw Error("import.meta.resolve not supported")';import.meta.url;import("_").catch(()=>1);(async function*(){})().next();window.__vite_is_modern_browser=true</script>
+  <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
+</head>
+
+<body>
+    <!-- LOADING SCREEN OTIMIZADA -->
+    <div class="loading-background" id="initial-loader">
+        <div class="loading-content">
+            <img src="/ebgeo/images/logo_ebgeo.webp" alt="EBGeo" style="width: 300px; height: auto;" fetchpriority="high">
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT AREAS -->
+    <div id="map-sig" class="loading-hidden" role="application" aria-label="Mapa 2D"></div>
+
+    <!-- 3D CONTAINER - LAZY LOADED -->
+    <div id="map-3d-container" style="display: none;" role="application" aria-label="Mapa 3D">
+        <div id="map-3d"></div>
+
+        <!-- Active Tool Chip 3D -->
+        <div id="active-tool-chip-3d" class="active-tool-chip-3d" style="display: none;">
+            <div class="active-tool-chip-3d-inner">
+                <span class="active-tool-chip-3d-label">Ferramenta ativa:</span>
+                <span id="active-tool-chip-3d-name" class="active-tool-chip-3d-name"></span>
+                <button id="active-tool-chip-3d-close" class="active-tool-chip-3d-close" title="Desativar ferramenta (ESC)" aria-label="Desativar ferramenta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3D Toolbar - Vertical sidebar on the right -->
+        <div id="toolbar-3d" role="toolbar" aria-label="Ferramentas 3D">
+            <button id="visualizacao" class="button-tool-3d" aria-label="Análise de visibilidade (V)">
+                <svg width="22" height="22" viewBox="0 0 40 40" fill="currentColor">
+                    <path d="M 0 32.49 L 0 24.98 L 17.42 24.98 L 17.42 37.5 L 22.5 37.5 L 22.5 14.97 L 25.5 12.83 C 27.16 11.65 29.61 9.89 30.96 8.93 C 32.3 7.97 34.87 6.13 36.66 4.86 C 38.45 3.57 39.93 2.52 39.96 2.5 L 40 2.47 L 40 40 L 0 40 Z M 15 32.49 L 15 27.48 L 2.5 27.48 L 2.5 37.5 L 15 37.5 Z M 5 31.24 L 5 29.99 L 7.5 29.99 L 7.5 32.49 L 5 32.49 Z M 10 31.24 L 10 29.99 L 12.5 29.99 L 12.5 32.49 L 10 32.49 Z M 37.5 22.42 C 37.5 14.13 37.5 7.34 37.49 7.34 C 37.48 7.34 37.76 7.14 30.45 12.36 L 25 16.26 L 25 37.5 L 37.5 37.5 Z M 27.5 31.24 L 27.5 29.99 L 30 29.99 L 30 32.49 L 27.5 32.49 Z M 32.5 31.24 L 32.5 29.99 L 35 29.99 L 35 32.49 L 32.5 32.49 Z M 27.5 26.23 L 27.5 24.98 L 30 24.98 L 30 27.48 L 27.5 27.48 Z M 32.5 26.23 L 32.5 24.98 L 35 24.98 L 35 27.48 L 32.5 27.48 Z M 27.5 21.23 L 27.5 19.98 L 30 19.98 L 30 22.48 L 27.5 22.48 Z M 32.5 21.23 L 32.5 19.98 L 35 19.98 L 35 22.48 L 32.5 22.48 Z M 32.5 16.23 L 32.51 14.98 L 33.75 14.98 L 35 14.97 L 35 17.47 L 32.5 17.47 Z M 12.5 21.23 L 12.5 19.98 L 15 19.98 L 15 22.48 L 12.5 22.48 Z M 7.5 16.23 L 7.51 14.98 L 8.75 14.98 L 10 14.97 L 10 17.47 L 7.5 17.47 Z M 4.71 11.6 C 4.04 11.18 3.59 10.83 3.07 10.33 C 1.28 8.61 0.21 6.33 0.04 3.86 C 0.01 3.43 0.02 2.51 0.07 2.15 C 0.14 1.52 0.23 1.05 0.31 0.89 C 0.39 0.75 0.55 0.58 0.69 0.51 C 0.93 0.39 1.99 0.17 2.73 0.08 C 3.46 -0.01 4.58 -0.03 5.28 0.04 C 6.7 0.17 8.03 0.5 9.32 1.07 C 10.12 1.42 11.29 2.09 11.23 2.17 C 11.23 2.18 10.88 2.72 10.46 3.38 C 10.04 4.02 9.37 5.06 8.98 5.67 C 8.58 6.29 8.14 6.97 7.99 7.2 C 7.84 7.42 7.51 7.94 7.25 8.35 C 6.98 8.75 6.76 9.09 6.75 9.09 C 6.71 9.09 6.29 8.82 6.12 8.71 C 5.39 8.16 4.87 7.29 4.74 6.37 C 4.71 6.13 4.71 5.62 4.74 5.4 C 4.81 4.91 5.05 4.29 5.29 3.96 C 5.39 3.82 5.7 3.51 5.88 3.37 C 6.49 2.87 7.33 2.53 8.08 2.48 C 8.2 2.48 8.3 2.46 8.3 2.46 C 8.3 2.44 7.8 2.25 7.53 2.17 C 6.64 1.9 5.87 1.78 4.94 1.76 C 3.91 1.73 2.98 1.87 1.96 2.18 L 1.85 2.21 L 1.83 2.35 C 1.8 2.61 1.83 3.64 1.87 4 C 2 4.98 2.25 5.84 2.68 6.71 C 3.12 7.62 3.62 8.33 4.32 9.04 C 4.8 9.52 5.17 9.82 5.71 10.18 L 5.96 10.34 L 5.92 10.39 C 5.91 10.42 5.7 10.75 5.46 11.11 C 5.22 11.48 5.02 11.78 5.01 11.78 C 5 11.78 4.86 11.7 4.71 11.6 Z M 22.5 8.71 L 22.5 7.46 L 23.75 7.46 L 24.99 7.47 L 25 9.96 L 22.5 9.96 Z M 17.5 6.21 L 17.5 4.96 L 18.75 4.96 L 19.99 4.97 L 20 7.46 L 17.5 7.46 Z M 12.5 3.71 L 12.5 2.45 L 13.75 2.46 L 14.99 2.46 L 15 4.96 L 12.5 4.96 Z M 12.5 3.71 "/>
+                </svg>
+            </button>
+            <button id="distancia" class="button-tool-3d" aria-label="Medir distância (D)">
+                <svg width="22" height="22" viewBox="0 0 40 40" fill="currentColor">
+                    <path fill-rule="evenodd" d="M 13.71 0 C 11.23 0 9.19 2.04 9.19 4.52 C 9.19 5.91 9.84 7.17 10.85 8 L 7.21 15.52 C 6.98 15.48 6.75 15.46 6.52 15.46 C 4.04 15.46 2 17.5 2 19.98 C 2 22.46 4.04 24.49 6.52 24.49 C 8.91 24.49 10.87 22.59 11 20.23 C 11.02 20.15 11.03 20.06 11.03 19.98 C 11.03 19.89 11.02 19.81 11 19.73 C 10.93 18.49 10.36 17.38 9.48 16.61 L 13.17 8.99 C 13.34 9.01 13.52 9.03 13.71 9.03 C 15.37 9.03 16.82 8.11 17.59 6.76 L 24 8.46 C 24.34 10.56 26.14 12.19 28.32 12.26 L 30.84 19.94 C 29.71 20.76 28.97 22.09 28.97 23.57 C 28.97 26.05 31.01 28.09 33.49 28.09 C 35.88 28.09 37.84 26.19 37.98 23.82 C 37.99 23.74 38 23.66 38 23.57 C 38 23.49 37.99 23.41 37.98 23.32 C 37.84 20.96 35.88 19.06 33.49 19.06 C 33.39 19.06 33.3 19.07 33.2 19.07 L 30.75 11.62 C 32 10.86 32.85 9.53 32.94 8 C 32.96 7.92 32.96 7.84 32.96 7.75 C 32.96 7.67 32.96 7.58 32.94 7.5 C 32.8 5.14 30.84 3.24 28.45 3.24 C 26.62 3.24 25.03 4.36 24.32 5.94 L 18.2 4.32 C 18.2 4.3 18.2 4.28 18.2 4.26 C 18.06 1.9 16.1 0 13.71 0 Z M 13.71 2.52 C 14.82 2.52 15.7 3.4 15.7 4.52 C 15.7 5.63 14.82 6.51 13.71 6.51 C 12.59 6.51 11.71 5.63 11.71 4.52 C 11.71 3.4 12.59 2.52 13.71 2.52 Z M 28.45 5.75 C 29.57 5.75 30.45 6.63 30.45 7.75 C 30.45 8.87 29.57 9.75 28.45 9.75 C 27.34 9.75 26.46 8.87 26.46 7.75 C 26.46 6.63 27.34 5.75 28.45 5.75 Z M 6.52 17.98 C 7.63 17.98 8.51 18.86 8.51 19.98 C 8.51 21.09 7.63 21.97 6.52 21.97 C 5.4 21.97 4.52 21.09 4.52 19.98 C 4.52 18.86 5.4 17.98 6.52 17.98 Z M 33.49 21.58 C 34.61 21.58 35.48 22.46 35.48 23.57 C 35.48 24.69 34.61 25.57 33.49 25.57 C 32.37 25.57 31.49 24.69 31.49 23.57 C 31.49 22.46 32.37 21.58 33.49 21.58 Z M 2 30.4 L 2 40 L 38 40 L 38 30.4 L 35.49 30.4 L 35.49 37.56 L 32.42 37.56 L 32.42 32.47 L 29.91 32.47 L 29.91 37.56 L 26.84 37.56 L 26.84 32.47 L 24.33 32.47 L 24.33 37.56 L 21.25 37.56 L 21.25 30.4 L 18.75 30.4 L 18.75 37.56 L 15.67 37.56 L 15.67 32.47 L 13.16 32.47 L 13.16 37.56 L 10.09 37.56 L 10.09 32.47 L 7.58 32.47 L 7.58 37.56 L 4.51 37.56 L 4.51 30.4 Z M 2 30.4 "/>
+                </svg>
+            </button>
+            <button id="area" class="button-tool-3d" aria-label="Medir área (A)">
+                <svg width="22" height="22" viewBox="0 0 40 40" fill="currentColor">
+                    <path d="M 34.37 39.77 C 34.03 39.59 33.91 39.48 33.73 39.14 C 33.3 38.3 33.5 37.76 34.71 36.57 L 35.53 35.77 L 22.79 35.77 C 14.24 35.77 9.88 35.74 9.54 35.69 C 8.18 35.47 7.1 34.91 6.1 33.9 C 5.09 32.9 4.53 31.82 4.31 30.46 C 4.26 30.12 4.23 25.75 4.23 17.19 L 4.23 4.43 L 3.35 5.29 C 2.38 6.23 1.98 6.46 1.42 6.38 C 0.89 6.31 0.45 5.99 0.21 5.53 C -0.26 4.58 -0.06 4.21 2.01 2.23 C 3.39 0.9 3.68 0.66 4.17 0.43 C 5.29 -0.1 6.45 -0.1 7.57 0.43 C 8.06 0.66 8.35 0.9 9.73 2.23 C 11.8 4.21 12 4.58 11.52 5.53 C 11.29 5.99 10.84 6.31 10.32 6.38 C 9.74 6.46 9.36 6.24 8.31 5.21 L 7.35 4.27 L 7.35 17.01 C 7.35 26.14 7.38 29.87 7.44 30.16 C 7.7 31.36 8.64 32.3 9.84 32.56 C 10.13 32.62 13.85 32.65 22.98 32.65 L 35.71 32.65 L 34.82 31.79 C 33.5 30.52 33.29 29.98 33.73 29.12 C 33.91 28.79 34.03 28.67 34.37 28.49 C 35.32 28 35.67 28.18 37.74 30.29 C 39.17 31.73 39.37 31.96 39.59 32.45 C 40.09 33.55 40.09 34.71 39.59 35.81 C 39.37 36.3 39.17 36.53 37.74 37.98 C 35.67 40.08 35.32 40.27 34.37 39.77 Z M 11.33 26.57 C 10.99 26.39 10.87 26.28 10.7 25.94 L 10.48 25.52 L 10.48 15.17 L 10.7 14.75 C 10.87 14.42 10.99 14.3 11.33 14.12 C 11.85 13.85 12.21 13.84 12.71 14.1 L 13.09 14.3 L 13.52 14.16 C 13.83 14.06 14.18 14.02 14.77 14.03 C 15.73 14.04 16.33 14.2 17.05 14.64 L 17.51 14.93 L 17.96 14.64 C 19.69 13.58 21.84 13.83 23.25 15.26 C 23.89 15.91 24.17 16.39 24.38 17.23 C 24.52 17.79 24.54 18.1 24.54 21.67 L 24.54 25.51 L 24.33 25.92 C 24.06 26.46 23.59 26.75 22.97 26.75 C 22.36 26.75 21.88 26.46 21.61 25.92 L 21.41 25.51 L 21.41 21.77 C 21.41 17.63 21.41 17.68 20.91 17.32 C 20.57 17.07 19.91 17.07 19.57 17.32 C 19.06 17.68 19.07 17.63 19.07 21.77 L 19.07 25.52 L 18.85 25.94 C 18.68 26.28 18.55 26.39 18.21 26.57 C 17.98 26.7 17.68 26.79 17.51 26.79 C 17.34 26.79 17.04 26.7 16.8 26.57 C 16.46 26.39 16.34 26.28 16.16 25.94 L 15.95 25.52 L 15.95 21.77 C 15.95 17.63 15.95 17.68 15.45 17.32 C 15.11 17.07 14.44 17.07 14.1 17.32 C 13.6 17.68 13.6 17.63 13.6 21.77 L 13.6 25.52 L 13.38 25.94 C 13.21 26.28 13.09 26.39 12.75 26.57 C 12.51 26.7 12.21 26.79 12.04 26.79 C 11.87 26.79 11.57 26.7 11.33 26.57 Z M 37.75 26.35 C 37.45 26.2 37.29 26.05 37.13 25.79 L 36.91 25.42 L 36.84 4.18 L 36.65 3.88 C 36.55 3.71 36.32 3.49 36.15 3.37 L 35.83 3.16 L 25.24 3.12 L 14.66 3.09 L 14.29 2.87 C 14.02 2.71 13.88 2.55 13.73 2.25 C 13.46 1.73 13.47 1.37 13.74 0.85 C 13.92 0.52 14.04 0.39 14.38 0.22 L 14.79 0 L 25.27 0 C 36.88 0 36.32 -0.02 37.42 0.52 C 38.22 0.91 39.09 1.78 39.48 2.58 C 40.02 3.68 40 3.11 40 14.77 L 40 25.29 L 39.78 25.7 C 39.61 26.04 39.48 26.16 39.15 26.34 C 38.63 26.61 38.27 26.61 37.75 26.35 Z M 27.49 18.95 C 26.89 18.73 26.53 18.28 26.44 17.62 C 26.37 17.12 26.61 16.64 27.26 16.02 C 28.94 14.41 30.55 12.41 30.55 11.95 C 30.55 11.8 30.24 11.56 30.04 11.56 C 29.75 11.56 29.56 11.8 29.5 12.24 C 29.32 13.61 27.53 14.07 26.72 12.95 C 26.45 12.57 26.38 12.14 26.48 11.49 C 26.95 8.6 30.51 7.45 32.59 9.52 C 33.39 10.32 33.81 11.59 33.6 12.59 C 33.44 13.38 32.91 14.33 32.06 15.41 L 31.64 15.93 L 32.06 15.93 C 32.71 15.93 33.25 16.25 33.54 16.79 C 33.66 17.02 33.75 17.32 33.75 17.5 C 33.75 17.66 33.66 17.96 33.54 18.21 C 33.36 18.54 33.24 18.66 32.9 18.84 L 32.48 19.06 L 30.13 19.05 C 28.4 19.05 27.7 19.02 27.49 18.95 Z M 27.49 18.95 "/>
+                </svg>
+            </button>
+            <button id="add-marker-3d" class="button-tool-3d" aria-label="Adicionar marcador (M)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <line x1="12" y1="8" x2="12" y2="14"/>
+                    <line x1="9" y1="11" x2="15" y2="11"/>
+                </svg>
+            </button>
+            <div class="toolbar-3d-separator"></div>
+            <button id="salvar-camera" class="button-tool-3d" aria-label="Salvar posição da câmera">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                </svg>
+            </button>
+            <button id="limpar-camera" class="button-tool-3d" aria-label="Limpar posição salva" style="display: none;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <line x1="9" y1="10" x2="15" y2="16"/>
+                    <line x1="15" y1="10" x2="9" y2="16"/>
+                </svg>
+            </button>
+            <button id="voar-camera" class="button-tool-3d" aria-label="Voar para posição salva" style="display: none;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 2L11 13"/>
+                    <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+                </svg>
+            </button>
+            <button id="share-3d" class="button-tool-3d" aria-label="Compartilhar visão 3D">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"/>
+                    <circle cx="6" cy="12" r="3"/>
+                    <circle cx="18" cy="19" r="3"/>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+            </button>
+            <div class="toolbar-3d-separator"></div>
+            <button id="simbolos-mapa-3d" class="button-tool-3d" type="button" aria-label="Símbolos do mapa" aria-pressed="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 21V4"/>
+                    <path d="M5 4h12l-2.5 4 2.5 4H5"/>
+                </svg>
+            </button>
+            <button id="help-3d" class="button-tool-3d" aria-label="Ajuda" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M9.5 9a3 3 0 0 1 5.5 1.5c0 2-3 3-3 3"/>
+                    <circle cx="12" cy="17" r="0.5" fill="currentColor"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Navigation Help Popup -->
+        <div id="nav-help-popup" class="nav-help-popup" role="dialog" aria-label="Ajuda de navegação" hidden>
+            <div class="nav-help-tabs" role="tablist">
+                <button class="nav-help-tab active" role="tab" aria-selected="true" data-tab="mouse">
+                    <img src="/ebgeo/images/nav-help/mouse.svg" alt="" width="24" height="24">
+                    Mouse
+                </button>
+                <button class="nav-help-tab" role="tab" aria-selected="false" data-tab="touch">
+                    <img src="/ebgeo/images/nav-help/touch.svg" alt="" width="24" height="24">
+                    Touch
+                </button>
+            </div>
+            <div class="nav-help-content">
+                <!-- Mouse Tab -->
+                <div class="nav-help-panel active" data-panel="mouse">
+                    <div class="nav-help-item">
+                        <div class="nav-help-icon">
+                            <img src="/ebgeo/images/nav-help/mouse-left.svg" alt="Botão esquerdo do mouse">
+                        </div>
+                        <div class="nav-help-text">
+                            <strong>Mover visão</strong>
+                            <span>Clique esquerdo + arrastar</span>
+                        </div>
+                    </div>
+                    <div class="nav-help-item">
+                        <div class="nav-help-icon">
+                            <img src="/ebgeo/images/nav-help/mouse-right.svg" alt="Botão direito do mouse">
+                        </div>
+                        <div class="nav-help-text">
+                            <strong>Rotacionar visão</strong>
+                            <span>Clique direito + arrastar</span>
+                        </div>
+                    </div>
+                    <div class="nav-help-item">
+                        <div class="nav-help-icon">
+                            <img src="/ebgeo/images/nav-help/mouse-middle.svg" alt="Roda do mouse">
+                        </div>
+                        <div class="nav-help-text">
+                            <strong>Ampliar visão</strong>
+                            <span>Rolagem da roda do mouse</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Touch Tab -->
+                <div class="nav-help-panel" data-panel="touch">
+                    <div class="nav-help-item">
+                        <div class="nav-help-icon">
+                            <img src="/ebgeo/images/nav-help/touch-drag.svg" alt="Arrastar com um dedo">
+                        </div>
+                        <div class="nav-help-text">
+                            <strong>Mover visão</strong>
+                            <span>Arrastar com um dedo</span>
+                        </div>
+                    </div>
+                    <div class="nav-help-item">
+                        <div class="nav-help-icon">
+                            <img src="/ebgeo/images/nav-help/touch-zoom.svg" alt="Pinçar com dois dedos">
+                        </div>
+                        <div class="nav-help-text">
+                            <strong>Ampliar visão</strong>
+                            <span>Pinçar com dois dedos</span>
+                        </div>
+                    </div>
+                    <div class="nav-help-item">
+                        <div class="nav-help-icon">
+                            <img src="/ebgeo/images/nav-help/touch-tilt.svg" alt="Arrastar com dois dedos">
+                        </div>
+                        <div class="nav-help-text">
+                            <strong>Inclinar visão</strong>
+                            <span>Arrastar com dois dedos na mesma direção</span>
+                        </div>
+                    </div>
+                    <div class="nav-help-item">
+                        <div class="nav-help-icon">
+                            <img src="/ebgeo/images/nav-help/touch-rotate.svg" alt="Rotacionar com dois dedos">
+                        </div>
+                        <div class="nav-help-text">
+                            <strong>Rotacionar visão</strong>
+                            <span>Arrastar com dois dedos em direções opostas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING ACTION BUTTONS -->
+    <a id="open-close-form" href="#" class="panel-icon-float" aria-label="Alternar painel de atributos"
+        style="display: none;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+    </a>
+
+    <button id="close-street-view-button" type="button" style="display: none;" aria-label="Fechar foto 360°">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+        <span>Fechar</span>
+    </button>
+    <button id="close-3d-viewer-button" type="button" style="display: none;" aria-label="Fechar visualização 3D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+        <span>Fechar</span>
+    </button>
+    <!-- Não recebe style="display:none" inline: .close-first-person-button já nasce
+         oculta em first-person-3d.css, e o visualizador a revela pela classe
+         --visible. Um display inline aqui venceria a classe e o botão nunca
+         apareceria. -->
+    <button id="close-first-person-button" class="close-first-person-button" type="button"
+        aria-label="Sair da cena em primeira pessoa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+        <span>Fechar</span>
+    </button>
+
+    <!-- LAZY LOADED CONTAINERS -->
+    <div id="streetview-minimap-wrapper" style="display: none;">
+        <div id="streetview-photo-info"></div>
+        <div id="mini-map-street-view" role="application" aria-label="Minimapa da foto 360°"></div>
+    </div>
+    <div id="street-view-container" style="display: none;" role="application" aria-label="Foto 360°">
+        <!-- Canvas overlay for navigation markers - managed by navigator.js -->
+        <canvas id="nav-canvas-360" style="display: none;"></canvas>
+    </div>
+
+    <!-- Cena 3D em primeira pessoa (Gaussian splatting) - conteúdo montado pelo viewer lazy.
+         Toda a pintura vem das classes fp3d-*; os ids existem só para o getElementById. -->
+    <div id="first-person-container" class="fp3d-container" role="application"
+        aria-label="Cena 3D em primeira pessoa">
+        <div id="first-person-canvas" class="fp3d-canvas"></div>
+        <!-- Legenda de movimento, canto inferior esquerdo. Vive DENTRO do
+             container, e não solta como a barra e o botão fechar: assim ela
+             aparece e some junto com a cena, sem uma linha de JS para alternar.
+             Não recebe ponteiro porque girar a câmera é um arrasto que cobre a
+             cena inteira, e um retângulo clicável no canto seria um buraco nele.
+             Os mesmos atalhos estão na modal de atalhos (bloco "Primeira
+             Pessoa"); esta é a cópia visível para quem entra na cena e não abriu
+             a modal. Se um atalho mudar, mude nos dois lugares. -->
+        <!-- MODO IMERSIVO: a mira e o aviso, ambos escondidos até o ponteiro
+             ser preso de fato. Vivem DENTRO do container pelo mesmo motivo da
+             legenda de teclas: aparecem e somem com a cena.
+
+             A mira não recebe ponteiro NUNCA: ela fica no centro exato, que é
+             justamente onde o visitante mira, e um alvo clicável ali seria um
+             buraco no arrasto que gira a câmera fora do modo. -->
+        <div class="fp3d-crosshair fp3d-hidden" aria-hidden="true">
+            <span class="fp3d-crosshair__dot"></span>
+        </div>
+        <!-- O aviso é um BOTÃO de verdade, e desliga o modo. Enquanto o ponteiro
+             está preso ele não pode ser clicado (o navegador entrega todo clique
+             ao elemento travado e some com o cursor), então ali ele é aviso, e a
+             saída são ESC e o botão direito, que é o que o texto dele diz. Solto
+             o ponteiro — o navegador devolve sozinho ao trocar de aba ou perder
+             o foco — ele volta a ser o caminho de clique para sair. -->
+        <button type="button" class="fp3d-immersive-badge fp3d-hidden"
+            aria-label="Modo imersivo ligado. Sair com ESC ou botão direito">
+            <span class="fp3d-immersive-badge__dot"></span>
+            <span>Modo imersivo</span>
+            <span class="fp3d-immersive-badge__hint">ESC ou botão direito para sair</span>
+        </button>
+        <div class="fp3d-keyhints">
+            <!-- O teclado direcional desenhado na forma dele: o W em cima do S,
+                 e A S D embaixo. A FORMA é a legenda, então não há texto ao
+                 lado. Cada tecla carrega a seta equivalente, que é como o
+                 visitante descobre que as setas também andam, sem um "(ou
+                 setas)" escrito. role="img" com aria-label porque o desenho não
+                 se lê em voz alta: para o leitor de tela ele vira uma frase. -->
+            <div class="fp3d-keypad" role="img"
+                aria-label="W, A, S, D ou as setas direcionais: andar">
+                <kbd class="fp3d-key fp3d-key--pad">W<span class="fp3d-key__arrow">&#8593;</span></kbd>
+                <kbd class="fp3d-key fp3d-key--pad">A<span class="fp3d-key__arrow">&#8592;</span></kbd>
+                <kbd class="fp3d-key fp3d-key--pad">S<span class="fp3d-key__arrow">&#8595;</span></kbd>
+                <kbd class="fp3d-key fp3d-key--pad">D<span class="fp3d-key__arrow">&#8594;</span></kbd>
+            </div>
+            <!-- Grade de dois pares tecla/ação, e não duas linhas soltas: a
+                 coluna da esquerda se dimensiona pela caixa mais larga, então
+                 "Espaço" e "Shift" saem do mesmo tamanho sem largura chutada
+                 em CSS. -->
+            <div class="fp3d-keyhints__list">
+                <kbd class="fp3d-key">Espaço</kbd>
+                <span class="fp3d-keyhints__label">pular</span>
+                <kbd class="fp3d-key">Shift</kbd>
+                <span class="fp3d-keyhints__label">agachar</span>
+            </div>
+        </div>
+        <!-- Loading padrão do EBGeo: fundo verde, logo e barra de progresso, o
+             mesmo do carregamento inicial e do visualizador 3D. As classes
+             loading-3d-* vêm de panels-3d.css e são a moldura compartilhada de
+             carga dos visualizadores, apesar do nome. -->
+        <div id="first-person-loading" class="fp3d-loading" role="status" aria-live="polite">
+            <div class="loading-3d-content">
+                <img src="/ebgeo/images/logo_ebgeo.webp" alt="EBGeo" class="loading-3d-logo" fetchpriority="high">
+                <div class="loading-3d-bar">
+                    <div class="loading-3d-bar-fill"></div>
+                </div>
+                <div id="first-person-loading-message" class="fp3d-loading__message">Carregando cena...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STREET VIEW 360 TOOLBAR AND UI -->
+    <!-- Active Tool Chip 360 -->
+    <div id="active-tool-chip-360" class="active-tool-chip-360" style="display: none;">
+        <div class="active-tool-chip-360-inner">
+            <span class="active-tool-chip-360-label">Ferramenta ativa:</span>
+            <span id="active-tool-chip-360-name" class="active-tool-chip-360-name"></span>
+            <span class="active-tool-chip-360-dica">Esc cancela</span>
+        </div>
+    </div>
+
+    <!-- 360 Toolbar - Vertical sidebar on the right -->
+    <div id="toolbar-360" role="toolbar" aria-label="Ferramentas 360" style="display: none;">
+        <button id="add-marker-360" class="button-tool-360" aria-label="Adicionar marcador (M)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <line x1="12" y1="8" x2="12" y2="14"/>
+                <line x1="9" y1="11" x2="15" y2="11"/>
+            </svg>
+        </button>
+        <div class="toolbar-360-separator"></div>
+        <button id="simbolos-360" class="button-tool-360 active" aria-pressed="true" aria-label="Símbolos do mapa">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="3" width="14" height="10" rx="1"/>
+                <line x1="8" y1="5.5" x2="16" y2="10.5"/>
+                <line x1="16" y1="5.5" x2="8" y2="10.5"/>
+                <line x1="12" y1="13" x2="12" y2="20"/>
+                <circle cx="12" cy="21" r="1" fill="currentColor"/>
+            </svg>
+        </button>
+        <button id="salvar-orientacao-360" class="button-tool-360" aria-label="Salvar orientação (O)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            </svg>
+        </button>
+        <button id="limpar-orientacao-360" class="button-tool-360" aria-label="Limpar orientação salva" style="display: none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+            </svg>
+        </button>
+        <button id="share-360" class="button-tool-360" aria-label="Compartilhar visão 360">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+        </button>
+        <div class="toolbar-360-separator"></div>
+        <button id="imagem-360" class="button-tool-360" aria-label="Salvar imagem" aria-haspopup="dialog" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+            </svg>
+        </button>
+        <button id="ajustes-360" class="button-tool-360" aria-label="Ajustes da foto" aria-haspopup="dialog" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7"/>
+                <line x1="4" y1="17" x2="20" y2="17"/>
+                <circle cx="9" cy="7" r="2.5" fill="currentColor"/>
+                <circle cx="15" cy="17" r="2.5" fill="currentColor"/>
+            </svg>
+        </button>
+        <div class="toolbar-360-separator"></div>
+        <button id="help-360" class="button-tool-360" aria-label="Ajuda" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.5 9a3 3 0 0 1 5.5 1.5c0 2-3 3-3 3"/>
+                <circle cx="12" cy="17" r="0.5" fill="currentColor"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Navigation Help Popup 360 -->
+    <div id="nav-help-popup-360" class="nav-help-popup-360" role="dialog" aria-label="Ajuda de navegação 360" hidden>
+        <div class="nav-help-tabs-360" role="tablist">
+            <button class="nav-help-tab-360 active" role="tab" aria-selected="true" data-tab="mouse">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="6" y="2" width="12" height="20" rx="6"/>
+                    <line x1="12" y1="6" x2="12" y2="10"/>
+                </svg>
+                Mouse
+            </button>
+            <button class="nav-help-tab-360" role="tab" aria-selected="false" data-tab="keyboard">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="6" width="20" height="12" rx="2"/>
+                    <line x1="6" y1="10" x2="6" y2="10"/>
+                    <line x1="10" y1="10" x2="10" y2="10"/>
+                    <line x1="14" y1="10" x2="14" y2="10"/>
+                    <line x1="18" y1="10" x2="18" y2="10"/>
+                    <line x1="8" y1="14" x2="16" y2="14"/>
+                </svg>
+                Teclado
+            </button>
+            <button class="nav-help-tab-360" role="tab" aria-selected="false" data-tab="touch">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 13V5a2 2 0 0 1 4 0v6"/>
+                    <path d="M12 11V9.5a2 2 0 0 1 4 0V11"/>
+                    <path d="M16 11v-.5a2 2 0 0 1 4 0V16a5 5 0 0 1-5 5h-2a6 6 0 0 1-5.2-3L5 14.5a2 2 0 0 1 3.4-2.1L10 14"/>
+                </svg>
+                Toque
+            </button>
+        </div>
+        <div class="nav-help-content-360">
+            <!-- Mouse Tab -->
+            <div class="nav-help-panel-360 active" data-panel="mouse">
+                <div class="nav-help-item-360">
+                    <div class="nav-help-icon-360">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="6" y="2" width="12" height="20" rx="6"/>
+                            <path d="M6 8h12"/>
+                            <rect x="6" y="2" width="6" height="6" rx="3" fill="currentColor" opacity="0.3"/>
+                        </svg>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Rotacionar visão</strong>
+                        <span>Clique esquerdo + arrastar</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-icon-360">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="6" y="2" width="12" height="20" rx="6"/>
+                            <line x1="12" y1="6" x2="12" y2="10"/>
+                            <path d="M9 8l3-3 3 3"/>
+                            <path d="M9 8l3 3 3-3" transform="translate(0, 6)"/>
+                        </svg>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Ampliar/reduzir</strong>
+                        <span>Rolagem da roda do mouse</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-icon-360">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.2"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 5v2"/>
+                            <path d="M12 17v2"/>
+                            <path d="M5 12h2"/>
+                            <path d="M17 12h2"/>
+                        </svg>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Navegar</strong>
+                        <span>Clique nas esferas sobre o horizonte</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Keyboard Tab -->
+            <div class="nav-help-panel-360" data-panel="keyboard">
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>W</kbd><kbd>S</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Andar</strong>
+                        <span>Para a foto à frente ou de trás (ou ↑ ↓)</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>A</kbd><kbd>D</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Girar</strong>
+                        <span>45° por toque (ou ← →)</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>Page Up</kbd><kbd>Page Down</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Olhar para cima ou para baixo</strong>
+                        <span>Inclina a câmera</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>+</kbd><kbd>-</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Ampliar/reduzir</strong>
+                        <span>Zoom da câmera</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>M</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Marcador</strong>
+                        <span>Ativar ferramenta de marcador</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>Del</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Excluir marcador</strong>
+                        <span>O marcador aberto, com confirmação</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>O</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Orientação</strong>
+                        <span>Salvar orientação da câmera</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-keys-360">
+                        <kbd>ESC</kbd>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Fechar/Cancelar</strong>
+                        <span>Desativar ferramenta ou fechar o visualizador</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Touch Tab -->
+            <div class="nav-help-panel-360" data-panel="touch">
+                <div class="nav-help-item-360">
+                    <div class="nav-help-icon-360">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 13V5a2 2 0 0 1 4 0v6"/>
+                            <path d="M16 11v-.5a2 2 0 0 1 4 0V16a5 5 0 0 1-5 5h-2a6 6 0 0 1-5.2-3L5 14.5a2 2 0 0 1 3.4-2.1L10 14"/>
+                        </svg>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Rotacionar visão</strong>
+                        <span>Arrastar com um dedo</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-icon-360">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 8l4-4"/>
+                            <path d="M3 4h4v4"/>
+                            <path d="M21 16l-4 4"/>
+                            <path d="M21 20h-4v-4"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Ampliar/reduzir</strong>
+                        <span>Pinçar com dois dedos</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-icon-360">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.2" stroke="none"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 5v2"/>
+                            <path d="M12 17v2"/>
+                        </svg>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Navegar</strong>
+                        <span>Tocar nas esferas sobre o horizonte</span>
+                    </div>
+                </div>
+                <div class="nav-help-item-360">
+                    <div class="nav-help-icon-360">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="nav-help-text-360">
+                        <strong>Marcador e comentário</strong>
+                        <span>Ativar na barra e tocar na foto</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRIMEIRA PESSOA - BARRA DE FERRAMENTAS -->
+    <!-- Barra vertical à direita, no mesmo lugar das barras do 3D e do 360.
+         Não há botão de ajuda: os atalhos da cena vivem na modal de atalhos. -->
+    <div id="toolbar-fp" class="toolbar-fp" role="toolbar" aria-label="Ferramentas da cena em primeira pessoa">
+        <button id="measure-fp" class="button-tool-fp" type="button" aria-pressed="false"
+            aria-label="Trena (T)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z"/>
+                <path d="m7.5 10.5 2 2"/>
+                <path d="m10.5 7.5 2 2"/>
+                <path d="m13.5 4.5 2 2"/>
+                <path d="m4.5 13.5 2 2"/>
+            </svg>
+        </button>
+        <button id="labels-fp" class="button-tool-fp" type="button" aria-pressed="true"
+            aria-label="Rótulos dos itens (L)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.2 8.2a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8z"/>
+                <circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+        </button>
+        <button id="immersive-fp" class="button-tool-fp" type="button" aria-pressed="false"
+            aria-label="Modo imersivo: a visão segue o mouse">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8"/>
+                <line x1="12" y1="1.5" x2="12" y2="6"/>
+                <line x1="12" y1="18" x2="12" y2="22.5"/>
+                <line x1="1.5" y1="12" x2="6" y2="12"/>
+                <line x1="18" y1="12" x2="22.5" y2="12"/>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+        </button>
+        <div class="toolbar-fp-separator"></div>
+        <button id="share-fp" class="button-tool-fp" type="button" aria-label="Compartilhar esta posição">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- ========================================
+         VENDORS: ESTA SEÇÃO NÃO CARREGA MAIS NADA, E É SÓ REGISTRO
+         Desde 2026-09-14 não sobrou uma tag de biblioteca neste HTML: MapLibre, Cesium, Turf,
+         milsymbol e GDAL vêm TODOS do npm, cada um por um ponto único de src/js/vendor/ (o
+         MapLibre por src/js/map/maplibre.js), e a pasta public/vendors/ deixou de existir em
+         2026-09-15, quando o docsify do manual anterior passou ao npm (o manual inteiro saiu em
+         2026-10-22) e o UMD do viewshed foi trocado por código da casa. O que sobrevive abaixo é o
+         porquê de
+         cada um continuar SOB DEMANDA e o que foi medido antes de tirar a tag: é isso que uma
+         tag reposta aqui desfaria em silêncio.
+    ======================================== -->
+    <!-- O MapLibre 6.x não tem mais bundle UMD, então saiu daqui: ele entra pelo npm, no primeiro
+         import de /src/js/index.js (map/maplibre.js), que publica o global `maplibregl` antes de
+         qualquer uso. O mapa continua sendo a página; o que mudou é por onde a biblioteca chega. -->
+
+    <!-- Turf: carregado SOB DEMANDA, e desde 2026-09-14 pelo npm (`@turf/turf` 7.4.0),
+         não mais por uma tag injetada apontando `public/vendors/turf.min.js`. Aquele
+         arquivo era a 7.0.0 (sem versão declarada, resolvida por hash) e foi APAGADO,
+         não deixado ao lado. Quem publica o global é o ponto único
+         `src/js/vendor/turf.js`, alcançado APENAS pelo `import()` de
+         `js/utilities/turf-loader.js`: um import estático dele devolveria a biblioteca
+         inteira ao boot e desfaria a onda descrita abaixo, sem nada parecer diferente.
+         São 619 kB, o maior item depois do MapLibre no script que esta página baixava
+         no boot (3749 kB medidos no pacote de produção em 2026-08-25, quando ainda
+         havia um `prefetch` do Cesium ao lado, que saiu em 2026-09-14).
+         Ao contrário do milsymbol e do GDAL, o Turf NÃO tem um leitor único: são 352
+         sítios de chamada em 48 arquivos, todos lendo o global direto (remedido em
+         2026-09-14; eram 257 em 35 na medição anterior). Por isso a
+         cobertura é por FUNIL, e são dois que respondem pela maioria:
+         `tool_manager/tool-registry.js:ensureControl` (todo gesto que ativa uma
+         ferramenta) e `tool_manager/selection_manager.js:getCompleteFeatureFromSource`
+         (toda seleção, local ou de colega, que é o que dispara `createSelectionBox`).
+         O resto ganhou `await ensureTurf()` no próprio ponto de entrada: importação,
+         exportação de PDF, processamento, dividir linha, combinar setas, painel de
+         localização, tabela de atributos, visualizador 360 e o `restoreMeasurements`
+         do boot. A carga é ESTRITAMENTE sob demanda, sem aquecimento em segundo
+         plano: com aquecimento, um sítio esquecido acharia o Turf pronto quase
+         sempre e falharia só às vezes. Não recoloque a tag aqui sem medir de novo. -->
+
+    <!-- Simbologia militar: carregada SOB DEMANDA, na primeira geração de símbolo
+         (js/military_tools/military_symbol_tool/milsymbol-loader.js), e desde
+         2026-09-14 pelo npm (`milsymbol` 3.0.4), não mais por uma tag injetada
+         apontando `public/vendors/milsymbol.min.js`. Aquele arquivo era a 3.0.3
+         (resolvida por hash) e foi APAGADO, não deixado ao lado. Quem publica o
+         global `ms` é o ponto único `src/js/vendor/milsymbol.js`, alcançado APENAS
+         pelo `import()` do carregador. São 855 kB, 14,6% do JavaScript inicial
+         desta página, e a medição com Proxy sobre window.ms num navegador real
+         mostrou que nada os lê durante o boot, nem em F5 com símbolo já na tela.
+         Não recoloque a tag aqui sem medir de novo. -->
+
+    <!-- GDAL para export de PDF georreferenciado: também não está mais aqui, e desde
+         2026-09-14 não está nem em `public/vendors/`. Ele vem do npm (gdal3.js 2.8.1)
+         pelo ponto único js/vendor/gdal.js, que o carrega por `import()` no clique em
+         Exportar (`handleExport`, em import_export/pdf-export.tab.js). A tag saiu antes,
+         em 2026-08-25: eram 187 kB dos 4509 kB de script que esta página baixava no boot,
+         com `defer`, e `defer` adia QUANDO o script roda, nunca SE ele baixa, de modo que
+         a página os pagava em toda carga e de novo em cada login, logout e troca de atlas.
+         O que a vinda pelo npm acrescenta é que o `.wasm` (28,2 MB) e o `.data` (11,6 MB)
+         deixaram de ser estáticos de `public/` e passaram a ser assets emitidos pelo Vite,
+         com hash de conteúdo e respeitando o `base` do deploy: quem os busca é o
+         `Module.locateFile` do Emscripten, pelas duas URLs que o ponto único passa em
+         `paths`. Não recoloque a tag aqui sem medir de novo. -->
+
+    <!-- ========================================
+         SCRIPT PRINCIPAL (processado pelo Vite)
+    ======================================== -->
+
+
+    <!-- FALLBACK PARA BROWSERS ANTIGOS -->
+    <script nomodule>
+        var loader = document.querySelector('.loading-background');
+        if (loader) {
+            loader.innerHTML = '<div style="color:white;text-align:center;padding:20px;">' +
+                '<h2>Navegador não suportado</h2>' +
+                '<p>Por favor, use um navegador mais recente.</p></div>';
+        }
+    </script>
+  <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+  <script nomodule crossorigin id="vite-legacy-polyfill" src="/ebgeo/assets/polyfills-legacy-CPyRqTPy.js"></script>
+  <script nomodule crossorigin id="vite-legacy-entry" data-src="/ebgeo/assets/main-legacy-CnvMmbBD.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+</body>
+
+</html>

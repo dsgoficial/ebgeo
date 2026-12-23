@@ -1,0 +1,1 @@
+function t(t){const n=/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?(Z|[+-]\d{2}:\d{2})?$/.exec(String(t??"").trim());if(!n)return null;const d=Date.parse(`${n[1]}T${n[2]??"00:00"}${n[3]??"-03:00"}`);return Number.isFinite(d)?d:null}export{t};

@@ -1,0 +1,1 @@
+System.register([],function(t,e){return t("t",function(t){const e=/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?(Z|[+-]\d{2}:\d{2})?$/.exec(String(t??"").trim());if(!e)return null;const n=Date.parse(`${e[1]}T${e[2]??"00:00"}${e[3]??"-03:00"}`);return Number.isFinite(n)?n:null}),{setters:[],execute:function(){}}});
