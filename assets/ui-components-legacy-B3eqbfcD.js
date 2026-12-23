@@ -1,1 +1,0 @@
-System.register(["./boot-legacy-Dw8P-tPT.js"],function(e,t){var n,r,o;return e("n",function(e){const t=n(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:r(t)}}),{setters:[function(e){n=e.VN,r=e.ZM,o=e.zN}],execute:function(){e("t",Object.freeze({CRIAR:o.CREATE_CARTA,EDITAR:o.UPDATE_CARTA,EXCLUIR:o.DELETE_CARTA}))}}});

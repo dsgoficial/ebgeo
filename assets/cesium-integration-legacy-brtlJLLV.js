@@ -1,1 +1,0 @@
-System.register(["./boot-legacy-Dw8P-tPT.js","./boot-legacy-Dsf_w0E_.js"],function(t,n){var e,o,r;return t("t",function(){const{kind:t="",atlasId:n="",dbSuffix:c=""}=r()??{},u=e.currentMap;return[t,n,c,o.getIdForName(u)??u??""].join("|")}),{setters:[function(t){e=t.HN,o=t.fP},function(t){r=t.Wd}],execute:function(){}}});
