@@ -1,1 +1,0 @@
-import{Qr as t}from"./boot-D-DRYkzH.js";function o(o,r){const n=function(o=t()){return o?30:3}();return o?.pick?.(r,n,n)}export{o as t};

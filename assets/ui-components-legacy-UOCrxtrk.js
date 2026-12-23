@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-CU2o6bcr.js"],function(e,t){var n,r,E;return e("n",function(e){const t=n(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:r(t)}}),{setters:[function(e){n=e.VN,r=e.ZM,E=e.zN}],execute:function(){e("t",Object.freeze({CRIAR:E.CREATE_PAINEL,EDITAR:E.UPDATE_PAINEL,EXCLUIR:E.DELETE_PAINEL}))}}});

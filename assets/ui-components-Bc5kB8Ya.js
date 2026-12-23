@@ -1,0 +1,1 @@
+import{VN as E,ZM as a,zN as e}from"./boot-C0UirbHN.js";var o=Object.freeze({CRIAR:e.CREATE_PAINEL,EDITAR:e.UPDATE_PAINEL,EXCLUIR:e.DELETE_PAINEL});function r(e){const o=E(e);return{permitido:!0===o.allowed,recusa:o.allowed?null:a(o)}}export{r as n,o as t};

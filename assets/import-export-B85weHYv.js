@@ -1,1 +1,0 @@
-import{JA as t,YA as o,qA as e}from"./boot-pWnklQzN.js";async function a(a){try{const[s,n,r]=await Promise.all([e(a),t(a),o(a)]);return{marcadores:s.length,medicoes:n.length,visibilidades:r.length}}catch(s){return console.warn("Export: could not count the 3D content of the map",s),{marcadores:0,medicoes:0,visibilidades:0}}}export{a as t};
