@@ -1,1 +1,0 @@
-import{Fk as s,Nk as r,Pk as t,pO as p}from"./boot-DdRRdH5-.js";async function e(e,o,a,i=()=>!0){if(!(i()&&e&&o?.properties?.id&&a))return;if(!t(o.properties,a))return;r(o.properties,a);const{setProps:n,unsetProps:u}=s(a);e.patch(o.properties.id,{setProps:n,unsetProps:u}),await e.flush(),i()&&await p(o,a,null,i)}export{e as t};
