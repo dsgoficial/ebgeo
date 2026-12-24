@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-CLqQBkWk.js"],function(e,t){var n,r,E;return e("n",function(e){const t=n(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:E(t)}}),{setters:[function(e){n=e.KN,r=e.WN,E=e.nN}],execute:function(){e("t",Object.freeze({CRIAR:r.CREATE_PAINEL,EDITAR:r.UPDATE_PAINEL,EXCLUIR:r.DELETE_PAINEL}))}}});

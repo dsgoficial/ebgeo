@@ -1,0 +1,1 @@
+import{Bk as s,Rk as r,vO as t,zk as e}from"./boot-B0kBT4jF.js";async function o(o,p,a,i=()=>!0){if(!(i()&&o&&p?.properties?.id&&a))return;if(!e(p.properties,a))return;r(p.properties,a);const{setProps:n,unsetProps:u}=s(a);o.patch(p.properties.id,{setProps:n,unsetProps:u}),await o.flush(),i()&&await t(p,a,null,i)}export{o as t};

@@ -1,0 +1,1 @@
+import{r as n}from"./rolldown-runtime-BnWHs9CS.js";import{$a as e,Ja as a,Qa as i}from"./boot-B0kBT4jF.js";var o=n({nortesNoPonto:()=>t});function t(n,o,t){const r=Number.isFinite(t)&&e(new Date(t)).valid?new Date(t):new Date,s=i(o,n,0,r)?.declination,l=a(o,n);return{declinacao:Number.isFinite(s)?s:null,convergencia:Number.isFinite(l)?l:null}}export{o as t};

@@ -1,0 +1,1 @@
+System.register(["./rolldown-runtime-legacy-O5jdMwC2.js","./import-export-legacy-DKD7xnIa.js"],function(t,e){var n,r,o;return{setters:[function(t){n=t.r},function(t){r=t.n,o=t.t}],execute:function(){t("t",n({downloadQANAsCSV:()=>o,qanTresNortes:()=>r}))}}});

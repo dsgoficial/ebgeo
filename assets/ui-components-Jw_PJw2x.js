@@ -1,1 +1,0 @@
-import{VN as a,ZM as e,zN as o}from"./boot-C0UirbHN.js";var A=Object.freeze({CRIAR:o.CREATE_CARTA,EDITAR:o.UPDATE_CARTA,EXCLUIR:o.DELETE_CARTA});function r(o){const A=a(o);return{permitido:!0===A.allowed,recusa:A.allowed?null:e(A)}}export{r as n,A as t};

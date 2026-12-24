@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-CLqQBkWk.js","./boot-legacy-BwQn0ZkU.js"],function(t,n){var e,o,r;return t("t",function(){const{kind:t="",atlasId:n="",dbSuffix:c=""}=r()??{},u=o.currentMap;return[t,n,c,e.getIdForName(u)??u??""].join("|")}),{setters:[function(t){e=t._P,o=t.qN},function(t){r=t.Wd}],execute:function(){}}});

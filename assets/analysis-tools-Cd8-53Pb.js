@@ -1,0 +1,1 @@
+import{cN as e}from"./boot-B0kBT4jF.js";import{$o as r,Cc as t,Dc as a,hc as s}from"./boot-BCJzy-uC.js";var n=class extends e{generate(e){const r=t(e);return r?a(r):null}createHandles(){return[]}updateFromHandle(){return null}generateProcessedFeatures(e){return r(s,e)}validate(e){return null!==t(e)}};export{n as t};

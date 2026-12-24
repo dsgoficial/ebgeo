@@ -1,0 +1,1 @@
+System.register(["./boot-legacy-CLqQBkWk.js"],function(e,t){var n,r,o;return e("n",function(e){const t=n(e);return{permitido:!0===t.allowed,recusa:t.allowed?null:o(t)}}),{setters:[function(e){n=e.KN,r=e.WN,o=e.nN}],execute:function(){e("t",Object.freeze({CRIAR:r.CREATE_CARTA,EDITAR:r.UPDATE_CARTA,EXCLUIR:r.DELETE_CARTA}))}}});

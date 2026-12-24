@@ -1,1 +1,0 @@
-import{r}from"./rolldown-runtime-BnWHs9CS.js";import{n as o,t as s}from"./import-export-DPFT3iN4.js";var t=r({downloadQANAsCSV:()=>s,qanTresNortes:()=>o});export{t};

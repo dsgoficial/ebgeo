@@ -1,1 +1,0 @@
-import{Ih as t}from"./boot-C0UirbHN.js";import{Kn as a,hp as r,qn as n}from"./boot-C-8anESx.js";async function s(){try{const s=t.atlasId;if(!s){const t=a();return t&&n(t)?.name||""}const o=await r.listAtlas();return(Array.isArray(o)?o.find(t=>t?.id===s)?.name:null)||""}catch{return""}}export{s as t};

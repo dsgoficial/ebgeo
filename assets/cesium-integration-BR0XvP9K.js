@@ -1,0 +1,1 @@
+import{_P as o,qN as t}from"./boot-B0kBT4jF.js";import{Wd as r}from"./boot-BCJzy-uC.js";function a(){const{kind:a="",atlasId:s="",dbSuffix:n=""}=r()??{},i=t.currentMap;return[a,s,n,o.getIdForName(i)??i??""].join("|")}export{a as t};

@@ -1,0 +1,1 @@
+import{KN as E,WN as a,nN as e}from"./boot-B0kBT4jF.js";var o=Object.freeze({CRIAR:a.CREATE_PAINEL,EDITAR:a.UPDATE_PAINEL,EXCLUIR:a.DELETE_PAINEL});function r(a){const o=E(a);return{permitido:!0===o.allowed,recusa:o.allowed?null:e(o)}}export{r as n,o as t};
